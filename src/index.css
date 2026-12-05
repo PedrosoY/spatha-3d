@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-tinta: #161513;
+  --color-grafite: #24221f;
+  --color-papel: #efebe4;
+  --color-osso: #e9e3d8;
+  --color-cinza: #8a847a;
+  --color-filamento: #e0532f;
+
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-papel text-tinta font-sans antialiased;
+    font-feature-settings: 'ss01';
+  }
+  ::selection {
+    background: var(--color-filamento);
+    color: var(--color-papel);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-filamento);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility largo {
+  font-stretch: 125%;
+}
+@utility estreito {
+  font-stretch: 75%;
+}
+
+/* Linhas finas na horizontal, como as camadas de uma peça impressa. */
+@utility camadas {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 5px,
+    rgb(255 255 255 / 0.035) 5px,
+    rgb(255 255 255 / 0.035) 6px
+  );
+}
+@utility camadas-claras {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 5px,
+    rgb(22 21 19 / 0.05) 5px,
+    rgb(22 21 19 / 0.05) 6px
+  );
+}
+
+@utility rotulo {
+  @apply font-mono text-[0.7rem] uppercase tracking-[0.14em];
+}
+
+@utility sem-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
