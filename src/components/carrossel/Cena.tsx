@@ -16,11 +16,13 @@ type Props = {
   aoEscolher: (indice: number) => void
   /** Fica true quando o usuário arrastou o dedo, para não contar como clique. */
   arrastou: RefObject<boolean>
+  /** Fica true enquanto o usuário gira a peça do centro (aí o arrasto não troca de peça). */
+  girando: RefObject<boolean>
   reduzido: boolean
   rodando: boolean
 }
 
-export default function Cena({ produtos, ativo, aoEscolher, arrastou, reduzido, rodando }: Props) {
+export default function Cena({ produtos, ativo, aoEscolher, arrastou, girando, reduzido, rodando }: Props) {
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -41,6 +43,7 @@ export default function Cena({ produtos, ativo, aoEscolher, arrastou, reduzido, 
           total={produtos.length}
           aoEscolher={aoEscolher}
           arrastou={arrastou}
+          girando={girando}
           reduzido={reduzido}
         />
       ))}
@@ -55,6 +58,7 @@ type ItemProps = {
   total: number
   aoEscolher: (i: number) => void
   arrastou: RefObject<boolean>
+  girando: RefObject<boolean>
   reduzido: boolean
 }
 
@@ -65,10 +69,14 @@ function deslocamento(indice: number, ativo: number, total: number) {
   return d
 }
 
-function Item({ produto, indice, ativo, total, aoEscolher, arrastou, reduzido }: ItemProps) {
+function Item({ produto, indice, ativo, total, aoEscolher, arrastou, girando, reduzido }: ItemProps) {
   const grupo = useRef<Group>(null)
   const giro = useRef<Group>(null)
   const { viewport, gl } = useThree()
+  // Giro manual da peça do centro: posição do último toque, embalo e pausa do giro automático.
+  const toque = useRef<{ x: number; y: number } | null>(null)
+  const embalo = useRef(0)
+  const pausaAte = useRef(0)
 
   const desl = deslocamento(indice, ativo, total)
   const dist = Math.abs(desl)
@@ -106,8 +114,17 @@ function Item({ produto, indice, ativo, total, aoEscolher, arrastou, reduzido }:
     g.scale.setScalar(s < 0.005 && alvoEscala === 0 ? 0 : s)
     g.visible = g.scale.x > 0
 
-    if (dist === 0 && !reduzido) r.rotation.y += dt * 0.45
-    else r.rotation.y = MathUtils.damp(r.rotation.y, desl * -0.5, 4, dt)
+    if (dist === 0) {
+      if (!toque.current) {
+        r.rotation.y += embalo.current
+        embalo.current *= Math.exp(-4 * dt)
+        if (!reduzido && performance.now() > pausaAte.current) r.rotation.y += dt * 0.45
+      }
+    } else {
+      embalo.current = 0
+      r.rotation.y = MathUtils.damp(r.rotation.y, desl * -0.5, 4, dt)
+      r.rotation.x = MathUtils.damp(r.rotation.x, 0, 4, dt)
+    }
 
     material.color.lerp(dist === 0 ? COR_ATIVA : COR_LATERAL, 1 - Math.exp(-6 * dt))
   })
@@ -118,13 +135,47 @@ function Item({ produto, indice, ativo, total, aoEscolher, arrastou, reduzido }:
     aoEscolher(indice)
   }
 
+  // Arrastar a peça do centro gira o modelo em vez de trocar de peça.
+  const aoApertar = (e: ThreeEvent<PointerEvent>) => {
+    if (desl !== 0) return
+    e.stopPropagation()
+    girando.current = true
+    toque.current = { x: e.clientX, y: e.clientY }
+    embalo.current = 0
+    gl.domElement.style.cursor = 'grabbing'
+    const mover = (ev: PointerEvent) => {
+      const t = toque.current
+      const r = giro.current
+      if (!t || !r) return
+      const dx = (ev.clientX - t.x) * 0.012
+      const dy = (ev.clientY - t.y) * 0.008
+      r.rotation.y += dx
+      r.rotation.x = MathUtils.clamp(r.rotation.x + dy, -1, 1)
+      embalo.current = dx
+      toque.current = { x: ev.clientX, y: ev.clientY }
+    }
+    const soltar = () => {
+      toque.current = null
+      girando.current = false
+      pausaAte.current = performance.now() + 2500
+      gl.domElement.style.cursor = 'grab'
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', soltar)
+    }
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
+  }
+
   return (
     <group
       ref={grupo}
       scale={0}
       onClick={aoClicar}
-      onPointerOver={() => desl !== 0 && visivel && (gl.domElement.style.cursor = 'pointer')}
-      onPointerOut={() => (gl.domElement.style.cursor = '')}
+      onPointerDown={aoApertar}
+      onPointerOver={() => visivel && (gl.domElement.style.cursor = desl === 0 ? 'grab' : 'pointer')}
+      onPointerOut={() => !toque.current && (gl.domElement.style.cursor = '')}
     >
       {/* Área de toque maior que a peça, para acertar as laterais no celular. */}
       <mesh>

@@ -15,6 +15,7 @@ export function Carrossel() {
   const palco = useRef<HTMLDivElement>(null)
   const indice = useRef<HTMLOListElement>(null)
   const arrastou = useRef(false)
+  const girando = useRef(false)
   const inicio = useRef<{ x: number; y: number } | null>(null)
   const reduzido = useMovimentoReduzido()
   const naTela = useNaTela(palco)
@@ -59,7 +60,7 @@ export function Carrossel() {
   const aoSoltar = (e: PointerEvent) => {
     const i = inicio.current
     inicio.current = null
-    if (!i) return
+    if (!i || girando.current) return
     const dx = e.clientX - i.x
     const dy = e.clientY - i.y
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) ir(ativo + (dx < 0 ? 1 : -1))
@@ -81,7 +82,7 @@ export function Carrossel() {
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}
         onPointerCancel={() => (inicio.current = null)}
-        aria-label={`Visualização 3D. Use as setas do teclado para trocar de peça. Peça ${ativo + 1} de ${total}: ${produto.nome}.`}
+        aria-label={`Visualização 3D. Use as setas do teclado para trocar de peça; arraste a peça do centro para girá-la. Peça ${ativo + 1} de ${total}: ${produto.nome}.`}
         className="relative h-[54svh] min-h-[320px] max-h-[640px] w-full touch-pan-y select-none outline-offset-[-4px] md:h-[62svh]"
       >
         <ErroWebGL>
@@ -91,6 +92,7 @@ export function Carrossel() {
               ativo={ativo}
               aoEscolher={ir}
               arrastou={arrastou}
+              girando={girando}
               reduzido={reduzido}
               rodando={naTela}
             />
@@ -99,9 +101,12 @@ export function Carrossel() {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-between px-3 md:px-6">
           <Seta direcao="anterior" aoClicar={() => ir(ativo - 1)} />
-          <p className="rotulo text-cinza" aria-hidden="true">
-            <span className="text-osso">{dois(ativo + 1)}</span> / {dois(total)}
-          </p>
+          <div className="text-center" aria-hidden="true">
+            <p className="rotulo text-cinza">
+              <span className="text-osso">{dois(ativo + 1)}</span> / {dois(total)}
+            </p>
+            <p className="rotulo mt-1 text-[0.6rem] text-cinza/70">Arraste a peça para girar</p>
+          </div>
           <Seta direcao="proxima" aoClicar={() => ir(ativo + 1)} />
         </div>
       </div>

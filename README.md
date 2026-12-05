@@ -66,6 +66,8 @@ de ~200 kB. STL precisa ser convertido para GLB antes (o Blender exporta direto)
 ## Como o carrossel funciona
 
 - Um único `<Canvas>`; as peças ficam lado a lado e a ativa no centro, maior e girando.
+- Arraste a peça do centro (mouse ou dedo) para girá-la e ver todos os lados; ao soltar ela
+  segue no embalo e volta a girar sozinha depois de alguns segundos.
 - Clique ou toque numa peça lateral para trazê-la ao centro. Também dá para deslizar o dedo,
   usar os botões de seta ou, com o carrossel em foco, as setas do teclado (Home/End vão às pontas).
 - Cada modelo só baixa quando chega perto da área visível; enquanto isso aparece um sólido em
