@@ -83,7 +83,7 @@ export function Carrossel() {
         onPointerUp={aoSoltar}
         onPointerCancel={() => (inicio.current = null)}
         aria-label={`Visualização 3D. Use as setas do teclado para trocar de peça; arraste a peça do centro para girá-la. Peça ${ativo + 1} de ${total}: ${produto.nome}.`}
-        className="relative h-[54svh] min-h-[320px] max-h-[640px] w-full touch-pan-y select-none outline-offset-[-4px] md:h-[62svh]"
+        className="relative h-[54svh] min-h-[300px] max-h-[640px] w-full touch-pan-y select-none outline-offset-[-4px] md:h-[62svh] [@media(max-height:520px)]:h-[calc(100svh-5.5rem)] [@media(max-height:520px)]:min-h-[220px]"
       >
         <ErroWebGL>
           <Suspense fallback={<Carregando />}>
@@ -99,7 +99,7 @@ export function Carrossel() {
           </Suspense>
         </ErroWebGL>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-between px-3 md:px-6">
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto flex max-w-6xl items-center justify-between px-3 md:px-8">
           <Seta direcao="anterior" aoClicar={() => ir(ativo - 1)} />
           <div className="text-center" aria-hidden="true">
             <p className="rotulo text-cinza">
@@ -135,7 +135,7 @@ export function Carrossel() {
                 href={linkWhatsApp(`Olá! Tenho interesse na peça "${produto.nome}" que vi no site.`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-filamento px-5 py-3 text-sm font-semibold text-tinta transition-colors hover:bg-osso"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-filamento px-5 py-3 text-sm font-semibold text-tinta transition-colors hover:bg-osso"
               >
                 Pedir esta peça
                 <span aria-hidden="true">→</span>

@@ -55,8 +55,25 @@ export function ComoFunciona() {
 export function Materiais() {
   return (
     <Secao id="materiais" numero="02" rotulo="Materiais" titulo="Materiais e prazos">
-      <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-        <table className="w-full min-w-[34rem] border-collapse text-left text-[0.95rem]">
+      {/* Celular: uma ficha por material. Tela larga: tabela. */}
+      <ul className="border-t border-tinta md:hidden">
+        {materiais.map((m) => (
+          <li key={m.nome} className="border-b border-tinta/15 py-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="largo text-lg font-extrabold uppercase">{m.nome}</h3>
+              <span className="font-mono text-sm">{m.prazo}</span>
+            </div>
+            <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-[0.95rem]">
+              <dt className="rotulo pt-1 text-tinta/55">Bom para</dt>
+              <dd className="text-tinta/75">{m.uso}</dd>
+              <dt className="rotulo pt-1 text-tinta/55">Acabamento</dt>
+              <dd className="text-tinta/75">{m.acabamento}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden md:block">
+        <table className="w-full border-collapse text-left text-[0.95rem]">
           <caption className="sr-only">Materiais disponíveis, uso indicado, acabamento e prazo</caption>
           <thead>
             <tr className="rotulo border-b border-tinta text-tinta/60">
@@ -129,7 +146,7 @@ export function SobMedida() {
           href={linkWhatsApp('Olá! Queria um orçamento de uma peça sob medida.')}
           target="_blank"
           rel="noopener noreferrer"
-          className="self-start bg-tinta px-6 py-4 text-sm font-semibold text-osso transition-colors hover:bg-grafite md:self-auto"
+          className="shrink-0 whitespace-nowrap self-start bg-tinta px-6 py-4 text-sm font-semibold text-osso transition-colors hover:bg-grafite md:self-auto"
         >
           Pedir orçamento
         </a>
@@ -181,7 +198,7 @@ export function Contato() {
             href={linkWhatsApp('Olá! Vim pelo site da _spatha.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 bg-filamento px-6 py-4 font-semibold text-tinta transition-colors hover:bg-osso"
+            className="inline-flex items-center gap-3 whitespace-nowrap bg-filamento px-6 py-4 font-semibold text-tinta transition-colors hover:bg-osso"
           >
             <IconeWhatsApp />
             Chamar no WhatsApp
